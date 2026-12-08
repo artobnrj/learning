@@ -38,6 +38,21 @@ fetched days are skipped. Holidays show up as 404s and are logged as `holiday`.
 Each day pulls the equity bhavcopy (legacy format before July 2024, UDiFF after) and
 `ind_close_all`, which holds both the Nifty 50 (regime) and Nifty200 Momentum 30 (benchmark).
 
+## 1b. Or load free Yahoo Finance data (quicker, less accurate)
+
+```bash
+# Download ind_nifty500list.csv from niftyindices.com / NSE first
+export MOMENTUM_DB=data/yahoo.db
+python -m scripts.yahoo_backfill --symbols ind_nifty500list.csv --start 2014-01-01
+python -m scripts.run_backtest --start 2015-03-01 --set "benchmark_index=Nifty 50"
+```
+
+About 5 to 10 minutes. Prices are adjusted for splits and dividends. Trade-offs vs bhavcopy:
+the universe is today's Nifty 500 (survivorship bias, so results will look better than reality),
+the benchmark is the Nifty 50 (Nifty200 Momentum 30 has no long Yahoo history; the ETFs start in 2022),
+and Yahoo has occasional gaps and bad ticks on smaller stocks. Use it to iterate fast,
+then confirm the final numbers on bhavcopy data.
+
 ## 2. Backtest
 
 ```bash
@@ -85,7 +100,7 @@ After you trade, update `/holdings`.
 python -m pytest -q
 ```
 
-48 tests on synthetic data, no network needed:
+56 tests on synthetic data, no network needed:
 
 - **Hand-calculated:** momentum, volatility, DMA, liquidity, smoothness, split and bonus adjustment
 - **Known answers:** buy-and-hold equals the stock, a planted steady winner is held over 95% of the time,
